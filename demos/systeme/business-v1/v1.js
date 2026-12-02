@@ -2,20 +2,20 @@
   'use strict';
   var P = window.PEX, V = window.PEXV, f = P.fmt;
   var MODS = [
-    { id: 'uebersicht', label: 'Übersicht', short: 'Übersicht', icon: 'grid', sub: 'Kennzahlen aus allen Räumen der Paketstadt, live berechnet.' },
-    { id: 'finanzen', sep: 'Finanzen', label: 'Finanz-Cockpit', short: 'Finanzen', icon: 'euro', sub: 'Liquidität, offene Posten, GuV-Lite und DATEV-Export. Die Zahlen kommen aus Aufträgen, Personal und Eingangsrechnungen.' },
+    { id: 'uebersicht', sep: 'Übersicht', label: 'Übersicht', short: 'Übersicht', icon: 'grid', sub: 'Kennzahlen aus allen Räumen der Paketstadt, live berechnet.' },
+    { id: 'automationen', label: 'Automationen', short: 'Automat.', icon: 'spark', sub: 'Welche Regel was ausgelöst hat. So arbeiten die Räume zusammen, ohne dass jemand abtippt.' },
+    { id: 'finanzen', sep: 'Verwaltung', label: 'Finanz-Cockpit', short: 'Finanzen', icon: 'euro', sub: 'Liquidität, offene Posten, GuV-Lite und DATEV-Export. Die Zahlen kommen aus Aufträgen, Personal und Eingangsrechnungen.' },
     { id: 'erechnung', label: 'E-Rechnung', short: 'E-Rechn.', icon: 'inbox', sub: 'Eingang prüfen und freigeben, Ausgang aus dem Auftrag erzeugen. Demo-Ablauf, keine Steuerberatung.' },
-    { id: 'kalkulation', label: 'Kalkulation', short: 'Kalkul.', icon: 'spark', sub: 'Vor- und Nachkalkulation je Auftrag, Deckungsbeitrag, Preis- und Margenauswertung.' },
-    { id: 'crm', sep: 'Vertrieb & Einkauf', label: 'CRM & Pipeline', short: 'CRM', icon: 'handshake', sub: 'Kunden, Angebote, Pipeline mit Wahrscheinlichkeit und Wiedervorlagen. Ein angenommenes Angebot wird sofort zum Auftrag.' },
-    { id: 'einkauf', label: 'Einkauf & Lieferanten', short: 'Einkauf', icon: 'truck', sub: 'Bestellvorschläge aus dem Mindestbestand, Lieferverzug und Termintreue je Lieferant. Wareneingang gibt wartende Aufträge frei.' },
-    { id: 'produktion', sep: 'Betrieb', label: 'Produktion', short: 'PPS', icon: 'grid', sub: 'Fertigungsaufträge mit Material-Check, Kapazität je Arbeitsplatz und Ist-Rückmeldung (MES) für die Nachkalkulation.' },
-    { id: 'projekte', label: 'Projektboard', short: 'Projekte', icon: 'calendar', sub: 'Großaufträge in Phasen. Die Schritte haken sich selbst ab, sobald die Räume ihre Arbeit erledigt haben.' },
-    { id: 'fuhrpark', label: 'Fuhrpark & Touren', short: 'Touren', icon: 'truck', sub: 'Jede Lieferung wird zum Stopp. Route sortieren, Tour fahren, Zustellnachweis im Kundenportal.' },
+    { id: 'kalkulation', label: 'Kalkulation & Deckungsbeitrag', short: 'Kalkul.', icon: 'spark', sub: 'Vor- und Nachkalkulation je Auftrag, Deckungsbeitrag, Preis- und Margenauswertung.' },
+    { id: 'crm', sep: 'Vertrieb', label: 'CRM & Angebote', short: 'CRM', icon: 'handshake', sub: 'Kunden, Angebote, Pipeline mit Wahrscheinlichkeit und Wiedervorlagen. Ein angenommenes Angebot wird sofort zum Auftrag.' },
     { id: 'auftraege', label: 'Aufträge', short: 'Aufträge', icon: 'file', sub: 'Aufträge reservieren Lagerbestand. Bei Lieferung entsteht die Rechnung.' },
-    { id: 'lager', label: 'Lager', short: 'Lager', icon: 'box', sub: 'Ein Bestand für alle: frei, reserviert, bestellt. Wareneingang gibt wartende Aufträge frei.' },
-    { id: 'personal', label: 'Personal', short: 'Personal', icon: 'users', sub: 'Schichtplan, Urlaub und Zeiterfassung greifen ineinander. Ist-Stunden fließen in die Nachkalkulation.' },
-    { id: 'portal', sep: 'Kunden & System', label: 'Kundenportal', short: 'Portal', icon: 'link', sub: 'So sieht ein Großkunde sein Konto: Angebote, Lieferstatus, Zustellnachweis, Rechnungen und E-Rechnung.' },
-    { id: 'automationen', label: 'Automationen', short: 'Automat.', icon: 'spark', sub: 'Welche Regel was ausgelöst hat. So arbeiten die Räume zusammen, ohne dass jemand abtippt.' }
+    { id: 'portal', label: 'Kundenportal', short: 'Portal', icon: 'link', sub: 'So sieht ein Großkunde sein Konto: Angebote, Lieferstatus, Zustellnachweis, Rechnungen und E-Rechnung.' },
+    { id: 'einkauf', sep: 'Einkauf & Logistik', label: 'Einkauf & Lieferanten', short: 'Einkauf', icon: 'truck', sub: 'Bestellvorschläge aus dem Mindestbestand, Lieferverzug und Termintreue je Lieferant. Wareneingang gibt wartende Aufträge frei.' },
+    { id: 'fuhrpark', label: 'Fuhrpark & Touren', short: 'Touren', icon: 'truck', sub: 'Jede Lieferung wird zum Stopp. Route sortieren, Tour fahren, Zustellnachweis im Kundenportal.' },
+    { id: 'produktion', sep: 'Produktion', label: 'Produktion (PPS/MES)', short: 'PPS', icon: 'grid', sub: 'Fertigungsaufträge mit Material-Check, Kapazität je Arbeitsplatz und Ist-Rückmeldung (MES) für die Nachkalkulation.' },
+    { id: 'projekte', label: 'Projektboard', short: 'Projekte', icon: 'calendar', sub: 'Großaufträge in Phasen. Die Schritte haken sich selbst ab, sobald die Räume ihre Arbeit erledigt haben.' },
+    { id: 'personal', sep: 'Personal', label: 'Personal', short: 'Personal', icon: 'users', sub: 'Schichtplan, Urlaub und Zeiterfassung greifen ineinander. Ist-Stunden fließen in die Nachkalkulation.' },
+    { id: 'lager', sep: 'Lager', label: 'Lager', short: 'Lager', icon: 'box', sub: 'Ein Bestand für alle: frei, reserviert, bestellt. Wareneingang gibt wartende Aufträge frei.' }
   ];
   var seenKalk = false, mode = 'system', xmlId = null, portalK = 'K-501';
   function cur() { var h = (location.hash || '#uebersicht').slice(1); if (h === 'ausbau') h = 'automationen'; return MODS.some(function (m) { return m.id === h; }) ? h : 'uebersicht'; }

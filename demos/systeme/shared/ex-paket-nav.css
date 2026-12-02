@@ -4,16 +4,16 @@
 #exPaketNav .ex-nav-shell{pointer-events:auto;position:relative;display:flex;align-items:center;padding:3px;border-radius:999px;background:rgba(255,248,240,.96);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 28px rgba(40,24,10,.16);backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35)}
 #exPaketNav .ex-nav-scroll{scroll-padding-inline:28px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;width:100%;scroll-snap-type:x proximity;position:relative}
 #exPaketNav .ex-nav-scroll::-webkit-scrollbar{display:none}
-#exPaketNav a{position:relative;z-index:3;flex:0 0 auto;scroll-snap-align:center;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 13px;border-radius:999px;font:600 12.5px/1 system-ui,-apple-system,sans-serif;line-height:1;color:#6a5646;text-decoration:none;white-space:nowrap;background:transparent;transition:color .15s ease}
-#exPaketNav a[aria-current="page"],#exPaketNav a.active{color:#a8452e;background:#fff;box-shadow:0 1px 0 #fff inset,0 4px 14px -4px rgba(112,76,50,.32)}
-#exPaketNav a:not(.active):hover{color:#2b231f}
-#exPaketNav a:focus-visible{outline:2px solid #d9735a;outline-offset:2px}
+#exPaketNav .ex-tab{position:relative;z-index:3;flex:0 0 auto;scroll-snap-align:center;display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 13px;border-radius:999px;font:600 12.5px/1 system-ui,-apple-system,sans-serif;line-height:1;color:#6a5646;text-decoration:none;white-space:nowrap;background:transparent;transition:color .15s ease}
+#exPaketNav .ex-tab[aria-current="page"],#exPaketNav .ex-tab.active{color:#a8452e;background:#fff;box-shadow:0 1px 0 #fff inset,0 4px 14px -4px rgba(112,76,50,.32)}
+#exPaketNav .ex-tab:not(.active):hover{color:#2b231f}
+#exPaketNav .ex-tab:focus-visible{outline:2px solid #d9735a;outline-offset:2px}
 #exPaketNav .ex-nav-fade{pointer-events:none;position:absolute;top:0;bottom:0;width:22px;z-index:2}
 #exPaketNav .ex-nav-fade.l{left:0;border-radius:999px 0 0 999px;background:linear-gradient(90deg,rgba(255,248,240,.98),transparent)}
 #exPaketNav .ex-nav-fade.r{right:0;border-radius:0 999px 999px 0;background:linear-gradient(270deg,rgba(255,248,240,.98),transparent)}
 @media(min-width:900px){
   #exPaketNav{width:min(780px,72vw)}
-  #exPaketNav a{font-size:13.5px;padding:0 14px;height:42px}
+  #exPaketNav .ex-tab{font-size:13.5px;padding:0 14px;height:42px}
   #exPaketNav .ex-nav-fade{display:none}
 }
 
@@ -73,20 +73,20 @@ body.ex-paket-nav-on #psNav,body.ex-paket-nav-on .ps-nav{display:none!important}
 body.ops-full #exZoomHelp,body.ops-full .hint-tg,body.ops-full #exSocialPin{display:none!important}
 
 /* ---------- v2: Icons in der Leiste, auf schmalen Handys alle sechs Reiter ohne Wischen ---------- */
-#exPaketNav a{gap:7px}
-#exPaketNav a svg{width:17px;height:17px;flex:0 0 auto;opacity:.8}
-#exPaketNav a.active svg{opacity:1}
+#exPaketNav .ex-tab{gap:7px}
+#exPaketNav .ex-tab svg{width:17px;height:17px;flex:0 0 auto;opacity:.8}
+#exPaketNav .ex-tab.active svg{opacity:1}
 @media(max-width:620px){
   :root{--ex-nav-h:56px}
   #exPaketNav{width:calc(100vw - 12px)}
   #exPaketNav .ex-nav-fade{display:none}
   #exPaketNav .ex-nav-scroll{overflow:visible;gap:1px;scroll-snap-type:none}
-  #exPaketNav a{flex:1 1 0;min-width:0;height:50px;padding:0 1px;flex-direction:column;gap:3px;font-size:10.5px;letter-spacing:-.01em;border-radius:16px}
+  #exPaketNav .ex-tab{flex:1 1 0;min-width:0;height:50px;padding:0 1px;flex-direction:column;gap:3px;font-size:10.5px;letter-spacing:-.01em;border-radius:16px}
   #exPaketNav .ex-nav-shell{border-radius:20px}
-  #exPaketNav a span{max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
-  #exPaketNav a svg{width:19px;height:19px}
+  #exPaketNav .ex-tab span{max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+  #exPaketNav .ex-tab svg{width:19px;height:19px}
 }
-@media(max-width:340px){#exPaketNav a{font-size:9.5px}}
+@media(max-width:340px){#exPaketNav .ex-tab{font-size:9.5px}}
 /* Social hat jetzt ein eigenes Gebäude: Pin am Laden + schwebender Knopf entfallen */
 body.ex-has-native-switch #exSocialPin,body.ex-has-native-switch #exSocialFab{display:none!important}
 /* Detailfenster offen: Zoom-Knöpfe weichen nach links */
@@ -118,3 +118,58 @@ body.ex-has-native-switch #exSocialPin,body.ex-has-native-switch #exSocialFab{di
 
 /* v3: Bots-Seite – eigener Bereichs-Umschalter doppelt zur festen Leiste */
 body.ex-paket-nav-on nav.mainnav{display:none!important}
+
+/* ===== Gegliederte Navigation: Reiter mit Unterpunkten, Burger-Menü auf kleinen Schirmen ===== */
+#exPaketNav .ex-burger,#exPaketNav .ex-menu{display:none}
+#exPaketNav .ex-tw{display:inline-flex;align-items:center;flex:0 0 auto;border-radius:999px}
+#exPaketNav .ex-tw .ex-tab{padding-right:4px}
+#exPaketNav .ex-tw:not(:has(.ex-caret)) .ex-tab{padding-right:14px}
+#exPaketNav .ex-caret{flex:0 0 auto;width:22px;height:30px;margin-right:2px;border:0;background:transparent;color:#8a6f5f;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#exPaketNav .ex-caret svg{width:14px;height:14px;transition:transform .18s ease}
+#exPaketNav .ex-tw.open .ex-caret svg{transform:rotate(180deg)}
+#exPaketNav .ex-caret:hover,#exPaketNav .ex-tw.open .ex-caret{color:#a8452e;background:rgba(168,69,46,.08)}
+#exPaketNav .ex-caret:focus-visible{outline:2px solid #d9735a;outline-offset:1px}
+#exPaketNav .ex-dd{display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:5;width:340px;max-width:calc(100vw - 16px);padding:6px;border-radius:18px;background:rgba(255,250,244,.99);border:1px solid rgba(160,110,80,.22);box-shadow:0 18px 40px -14px rgba(60,36,20,.38),0 2px 6px rgba(60,36,20,.08);pointer-events:auto;transform-origin:top left}
+#exPaketNav .ex-dd.on{display:block;animation:exDd .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes exDd{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
+#exPaketNav a.ex-dd-i{display:block;padding:9px 12px;border-radius:12px;text-decoration:none;color:#2b231f;line-height:1.25;border:0}
+#exPaketNav a.ex-dd-i b{display:block;font:600 14px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif}
+#exPaketNav a.ex-dd-i small{display:block;margin-top:2px;font:400 12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#7b665a}
+#exPaketNav a.ex-dd-i:hover,#exPaketNav a.ex-dd-i:focus-visible{background:#fff;outline:0;box-shadow:0 0 0 1px rgba(160,110,80,.2)}
+#exPaketNav a.ex-dd-i.here,#exPaketNav a.ex-dd-i.cur{background:#fff;box-shadow:inset 3px 0 0 #d9735a}
+#exPaketNav a.ex-dd-3d{margin-top:4px;border-top:1px solid rgba(160,110,80,.18);border-radius:0 0 12px 12px;padding-top:11px}
+#exPaketNav a.ex-dd-3d b{color:#a8452e}
+@media(min-width:901px){
+  #exPaketNav{width:min(1000px,calc(100vw - 300px))}
+  #exPaketNav .ex-tab{font-size:13px;padding:0 9px;height:40px;gap:6px}
+  #exPaketNav .ex-tw .ex-tab{padding-right:2px}
+  #exPaketNav .ex-tw:not(:has(.ex-caret)) .ex-tab{padding-right:11px}
+  #exPaketNav .ex-nav-scroll{justify-content:space-between;overflow-x:auto}
+  #exPaketNav .ex-nav-fade{display:none}
+}
+@media(max-width:900px){
+  #exPaketNav{width:min(560px,calc(100vw - 12px))}
+  #exPaketNav .ex-nav-scroll,#exPaketNav .ex-nav-fade,#exPaketNav .ex-dd{display:none!important}
+  #exPaketNav .ex-nav-shell{border-radius:22px;padding:3px}
+  #exPaketNav .ex-burger{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 14px;border:0;border-radius:19px;background:transparent;color:#2b231f;font:600 14.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;text-align:left}
+  #exPaketNav .ex-burger svg{width:20px;height:20px;flex:0 0 auto}
+  #exPaketNav .ex-burger .ex-bl{margin-left:auto;font-weight:500;color:#a8452e;background:#fff;border-radius:999px;padding:7px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:58%}
+  #exPaketNav .ex-burger:focus-visible{outline:2px solid #d9735a;outline-offset:-2px}
+  #exPaketNav .ex-menu.on{display:block;position:absolute;pointer-events:auto;left:0;right:0;top:calc(100% + 6px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:20px;background:rgba(255,250,244,.99);border:1px solid rgba(160,110,80,.22);box-shadow:0 18px 40px -14px rgba(60,36,20,.4)}
+  #exPaketNav .ex-ml,#exPaketNav .ex-mg>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;color:#2b231f;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;list-style:none;cursor:pointer}
+  #exPaketNav .ex-mg>summary::-webkit-details-marker{display:none}
+  #exPaketNav .ex-mg>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid #8a6f5f;border-bottom:2px solid #8a6f5f;transform:rotate(45deg) translateY(-2px);transition:transform .18s}
+  #exPaketNav .ex-mg[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+  #exPaketNav .ex-ml svg,#exPaketNav .ex-mg>summary svg{width:20px;height:20px;flex:0 0 auto;color:#a8452e}
+  #exPaketNav .ex-ml small{font-weight:400;color:#7b665a;font-size:12px;margin-left:4px}
+  #exPaketNav .ex-mg[open]>summary,#exPaketNav .ex-ml:hover{background:#fff}
+  #exPaketNav .ex-mg-b{padding:2px 0 8px 20px;border-left:2px solid rgba(217,115,90,.35);margin:0 0 0 22px}
+  #exPaketNav .ex-mg-b a.ex-dd-i{padding:10px 12px;min-height:44px}
+}
+@media(max-width:620px){#exPaketNav{width:calc(100vw - 12px)}}
+/* Business-Seiten (V1–V3): Leiste steht oben im Fluss, die eigenen Kopfzeilen kleben darunter */
+body.ex-biz.ex-paket-nav-on{padding-top:0!important}
+#exPaketNav.ex-biz{position:relative;top:auto;left:auto;transform:none;margin:8px auto;z-index:60}
+@media(min-width:901px){#exPaketNav.ex-biz{width:min(1060px,calc(100vw - 24px))}}
+/* eigene Doppel-Navigationen der Business-Seiten entfallen */
+body.ex-biz .side__rooms,body.ex-biz .roomlinks,body.ex-biz .rooms3,body.ex-biz #tabbar,body.ex-biz .tabbar{display:none!important}
