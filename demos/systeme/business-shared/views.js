@@ -162,12 +162,15 @@
 
   var ROOMS = window.PEX_ROOMS || '../';
   V.rooms = {
-    stadt: { label: '3D-Stadt', href: ROOMS + 'paketstadt3d/?style=A&bv=' + (window.PEX_BV || '1') },
+    stadt: { label: '3D-Stadt', href: ROOMS + 'paketstadt3d/?style=A' },
     lager: { label: 'Lager (bestehend)', href: ROOMS + 'paketstadt/' },
     shop: { label: 'Shop-Raum (bestehend)', href: ROOMS + 'shop-raum/?style=A' },
     personal: { label: 'Personal (bestehend)', href: ROOMS + 'personal/' },
     bots: { label: 'Bots (bestehend)', href: ROOMS + 'bots/' },
-    social: { label: 'Social (bestehend)', href: ROOMS + 'social/' }
+    social: { label: 'Social (bestehend)', href: ROOMS + 'social/' },
+    cockpit: { label: 'V1 Cockpit', href: ROOMS + 'business-v1/#uebersicht' },
+    belegfluss: { label: 'V2 Belegfluss', href: ROOMS + 'business-v2/' },
+    vergleich: { label: 'V3 Vorher/Nachher', href: ROOMS + 'business-v3/' }
   };
   V.roomLink = function (k, txt) { var r = V.rooms[k]; return '<a class="roomlink" href="' + r.href + '">' + icon('link') + '<span>' + (txt || r.label) + '</span></a>'; };
   V.pitch = function () {
@@ -225,7 +228,7 @@
     var ords = s.orders.filter(function (o) { return o.kunde === kid; }), invs = s.invoices.filter(function (i) { return i.kunde === kid; }), offs = s.offers.filter(function (o) { return o.kunde === kid && o.status === 'offen'; });
     return '<div class="portal"><div class="portal__bar"><span class="portal__logo">' + icon('box') + 'Paketstadt Kundenportal</span><span class="muted small">angemeldet als ' + e(k.contact) + ', ' + e(k.name) + ' (Demo-Login)</span></div>' +
       '<div class="portal__grid"><section><h3>Offene Angebote</h3>' + (offs.length ? offs.map(function (o) { return '<div class="pline"><span>' + o.id + '</span><b>' + f.eur(P.offerValue(o)) + '</b>' + btn('acceptOffer', o.id, 'Online annehmen', 'btn--primary btn--sm') + '</div>'; }).join('') : '<p class="empty">Keine offenen Angebote.</p>') + '</section>' +
-      '<section><h3>Aufträge und Lieferstatus</h3>' + (ords.length ? ords.map(function (o) { var st = P.orderStatus(o); return '<div class="pline"><span>' + o.id + '</span>' + badge(st === 'geliefert' ? 'zugestellt' : st === 'lieferbereit' ? 'wird gepackt' : 'Ware unterwegs', st === 'geliefert' ? 'ok' : 'info') + '</div>'; }).join('') : '<p class="empty">Noch keine Aufträge.</p>') + '</section>' +
+      '<section><h3>Aufträge und Lieferstatus</h3>' + (ords.length ? ords.map(function (o) { var st = P.orderStatus(o), stop = null; (s.tours || []).forEach(function (t) { t.stops.forEach(function (x) { if (x.order === o.id && !x.vorab) stop = { s: x.status, t: t }; }); }); var lbl = st !== 'geliefert' ? (st === 'lieferbereit' ? 'wird gepackt' : 'Ware unterwegs') : stop && stop.s !== 'zugestellt' ? 'auf Tour ' + f.dshort(stop.t.datum) : 'zugestellt'; return '<div class="pline"><span>' + o.id + '</span>' + badge(lbl, lbl === 'zugestellt' ? 'ok' : 'info') + (stop && stop.s === 'zugestellt' ? '<span class="muted small">Zustellnachweis</span>' : '') + '</div>'; }).join('') : '<p class="empty">Noch keine Aufträge.</p>') + '</section>' +
       '<section><h3>Rechnungen</h3>' + (invs.length ? invs.map(function (i) { return '<div class="pline"><span>' + i.id + '</span><b>' + f.eur(P.brutto(i.netto)) + '</b>' + badge(i.status, i.status === 'offen' ? 'warn' : 'ok') + (i.eout ? '<button type="button" class="btn btn--ghost btn--sm" data-xml="' + i.id + '">E-Rechnung</button>' : '') + '</div>'; }).join('') : '<p class="empty">Keine Rechnungen.</p>') + '</section></div></div>';
   };
   V.TEASER = [
