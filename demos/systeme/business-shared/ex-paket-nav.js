@@ -37,6 +37,7 @@
     logistik: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7" cy="17.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17" cy="17.5" r="1.7" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
     produktion: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l5 3V9l5 3V6h4l2 14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 20h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     uebersicht: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 16.5h7M16.5 13v7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    weitere: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18" cy="12" r="1.8" fill="currentColor"/></svg>',
     burger: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     caret: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
@@ -44,7 +45,7 @@
     stadt: ["Stadt-Zentrale", "Stadt"], lager: ["Lager", "Lager"], dashboard: ["Laden", "Dashboard"],
     personal: ["Office", "Personal"], bots: ["Bot-Zentrum", "Bots"], social: ["Social-Studio", "Social"],
     verwaltung: ["Büro & Verwaltung", "Verwaltung"], vertrieb: ["Vertrieb", "Vertrieb"], logistik: ["Einkauf & Logistik", "Logistik"],
-    produktion: ["Produktion & Projekte", "Produktion"], uebersicht: ["Übersicht", "Übersicht"]
+    produktion: ["Produktion & Projekte", "Produktion"], uebersicht: ["Übersicht", "Übersicht"], weitere: ["Weitere", "Weitere"]
   };
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gate = (function () {
@@ -95,7 +96,8 @@
     } catch (_) { return null; }
   };
   const BIZ_GROUP = { finanzen: "verwaltung", erechnung: "verwaltung", kalkulation: "verwaltung", crm: "vertrieb", auftraege: "vertrieb", portal: "vertrieb", einkauf: "logistik", fuhrpark: "logistik", produktion: "produktion", projekte: "produktion", personal: "personal", lager: "lager", uebersicht: "uebersicht", automationen: "uebersicht", ausbau: "uebersicht" };
-  const bizGroup = () => {
+  const bizGroup = () => "";
+  const bizGroupOld = () => {
     if (/business-v[23]/.test(path)) return "uebersicht";
     const h = (location.hash || "#uebersicht").slice(1).split("/")[0];
     return BIZ_GROUP[h] || "uebersicht";
@@ -142,6 +144,8 @@
   }
   function activeKey() {
     if (inPaket3d) {
+      const st = /\bbv-st-(verwaltung|vertrieb|logistik|fertigung|personal)\b/.exec(document.body.className);
+      if (st) return st[1] === "fertigung" ? "produktion" : st[1];
       const t = document.body.dataset.exTab;
       if (t && ["stadt", "lager", "dashboard", "personal", "bots", "social"].includes(t)) return t;
       if (document.body.classList.contains("ex-social-open")) return "social";
@@ -170,7 +174,7 @@
   ];
 
   // Alte Bereichs-Ids (stadt, lager, dashboard, personal, bots, social) gehören jetzt zu einem Reiter
-  const GROUP_OF = { stadt: "stadt", lager: "lager", dashboard: "vertrieb", personal: "personal", bots: "uebersicht", social: "vertrieb" };
+  const GROUP_OF = { stadt: "stadt", lager: "lager", dashboard: "weitere", personal: "personal", bots: "weitere", social: "weitere" };
   function setActive(root, key) {
     const g = GROUP_OF[key] || key;
     root.querySelectorAll("a.ex-tab").forEach((a) => {
@@ -182,7 +186,7 @@
     root.querySelectorAll("a[data-ex-legacy]").forEach((a) => a.classList.toggle("cur", a.getAttribute("data-ex-legacy") === key));
     const grp = GROUPS.find((x) => x.id === g);
     const bl = root.querySelector(".ex-bl");
-    if (bl && grp) bl.textContent = grp.label;
+    if (bl) bl.textContent = grp ? grp.label : "";
     root.querySelectorAll("details.ex-mg").forEach((d) => { if (d.getAttribute("data-g") === g) d.open = true; });
     const on = root.querySelector("a.ex-tab.active");
     if (on && on.scrollIntoView && !root.classList.contains("ex-biz")) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
@@ -197,46 +201,47 @@
   }
 
   // ---------- Struktur: 5 Abteilungen wie in der Stadt, dazu Lager und Übersicht ----------
-  const r3d = (raum) => root3d + "?style=A&raum=" + raum;
+  const innen = () => {
+    let v = null;
+    try { v = new URLSearchParams(location.search).get("innen") || sessionStorage.getItem("ex-innen"); } catch (_) {}
+    return v === "1" || v === "3" ? v : "2";
+  };
+  const hall = (cid, key) => root3d + "?style=A&innen=" + innen() + "&halle=" + cid + (key ? "&punkt=" + key : "");
   const GROUPS = [
-    { id: "stadt", label: "Stadt", legacy: "stadt", href: root3d + "?style=A" },
-    { id: "verwaltung", label: "Verwaltung", href: V1 + "#finanzen", stadt: r3d("finanzen"), sub: [
-      { t: "Finanz-Cockpit", d: "Liquidität, offene Posten, Buchhaltung, DATEV-Export", href: V1 + "#finanzen" },
-      { t: "E-Rechnung", d: "Eingang prüfen, Ausgang aus dem Auftrag erzeugen", href: V1 + "#erechnung" },
-      { t: "Kalkulation & Deckungsbeitrag", d: "Was verdienen wir an welchem Auftrag?", href: V1 + "#kalkulation" }
+    { id: "stadt", label: "Stadt", legacy: "stadt", href: root3d + "?style=A&innen=" + innen() },
+    { id: "verwaltung", label: "Verwaltung", cid: "verwaltung", sub: [
+      { t: "Buchhaltung", d: "Belege ordnen, buchen, DATEV vorbereiten", key: "buchhaltung" },
+      { t: "Finanz-Cockpit", d: "Liquidität und offene Posten im Blick", key: "finanzen" },
+      { t: "Kalkulation", d: "Was bleibt an einem Auftrag übrig?", key: "kalkulation" },
+      { t: "E-Rechnung", d: "Rechnungen empfangen und versenden", key: "erechnung" }
     ] },
-    { id: "vertrieb", label: "Vertrieb", href: V1 + "#crm", stadt: r3d("crm"), sub: [
-      { t: "CRM & Angebote", d: "Kunden und Angebots-Pipeline", href: V1 + "#crm" },
-      { t: "Aufträge", d: "Aufträge reservieren Lagerbestand, daraus entsteht die Rechnung", href: V1 + "#auftraege" },
-      { t: "Kundenportal", d: "So sieht ein Großkunde sein Konto", href: V1 + "#portal" },
-      { t: "Laden-Dashboard", d: "Bestellungen, Retouren, Kennzahlen des Shops", legacy: "dashboard", href: dashHref },
-      { t: "Social Media", d: "Kanäle, Beiträge und Werbung", legacy: "social", href: root3d + "?style=A#social" }
+    { id: "vertrieb", label: "Vertrieb", cid: "vertrieb", sub: [
+      { t: "Anfrage", d: "Eine Anfrage kommt rein und wird zum Lead", key: "anfrage" },
+      { t: "Pipeline", d: "Leads wandern bis zum Abschluss", key: "pipeline" },
+      { t: "Angebote", d: "Angebot erstellen und versenden", key: "angebote" },
+      { t: "Auftrag", d: "Aus dem Angebot wird ein Auftrag", key: "auftrag" },
+      { t: "Rechnung", d: "E-Rechnung geht automatisch raus", key: "rechnung" }
     ] },
-    { id: "logistik", label: "Einkauf & Logistik", href: V1 + "#einkauf", stadt: r3d("einkauf"), sub: [
-      { t: "Einkauf & Lieferanten", d: "Bestellvorschläge, Lieferverzug, Termintreue", href: V1 + "#einkauf" },
-      { t: "Fuhrpark & Touren", d: "Lieferungen als Stopps, Route, Zustellnachweis", href: V1 + "#fuhrpark" }
+    { id: "logistik", label: "Einkauf & Logistik", cid: "logistik", sub: [
+      { t: "Einkauf", d: "Bestellungen und Lieferanten", key: "einkauf" },
+      { t: "Fuhrpark", d: "Fahrzeuge und Fahrer", key: "fuhrpark" },
+      { t: "Touren", d: "Lieferungen auf der Route", key: "touren" }
     ] },
-    { id: "produktion", label: "Produktion", href: V1 + "#produktion", stadt: r3d("produktion"), sub: [
-      { t: "Produktion (PPS/MES)", d: "Fertigungsaufträge, Kapazität, Rückmeldung", href: V1 + "#produktion" },
-      { t: "Projektboard", d: "Großaufträge in Phasen mit Meilensteinen", href: V1 + "#projekte" }
+    { id: "produktion", label: "Produktion", cid: "fertigung", sub: [
+      { t: "PPS / MES", d: "Maschinen und Aufträge laufen", key: "pps" },
+      { t: "MES-Wand", d: "Auslastung auf einen Blick", key: "mes" },
+      { t: "Projektboard", d: "Großaufträge mit Meilensteinen", key: "projekte" }
     ] },
-    { id: "personal", label: "Personal", legacy: "personal", href: onPersonal ? "#/" : "../personal/", stadt: r3d("personal"), sub: [
-      { t: "Personalwirtschaft", d: "Wer ist heute da? Start des Personalsystems", legacy: "personal", href: onPersonal ? "#/" : "../personal/" },
-      { t: "Zeiterfassung", d: "Stempeluhr und Ist-Stunden", href: "../personal/#/stempel" },
-      { t: "Schichtplan", d: "Wer arbeitet wann", href: "../personal/#/plan" },
-      { t: "Urlaub & Abwesenheiten", d: "Anträge, Freigaben, Vertretung", href: "../personal/#/abwesenheiten" },
-      { t: "Mitarbeiterakte", d: "Stammdaten und Kennzahlen je Person", href: "../personal/#/akte" },
-      { t: "Personal im Verbund", d: "Wie Zeit und Lohn in die Kalkulation fließen", href: V1 + "#personal" }
+    { id: "personal", label: "Personal", cid: "personal", sub: [
+      { t: "Stempeluhr", d: "Kommen und Gehen", key: "stempel" },
+      { t: "Schichtplan", d: "Wer arbeitet wann", key: "schicht" },
+      { t: "Urlaub", d: "Anträge, Freigabe, Vertretung", key: "urlaub" },
+      { t: "Akten & Team", d: "Mitarbeiterakten an einem Ort", key: "mitarbeiter" }
     ] },
-    { id: "lager", label: "Lager", legacy: "lager", href: root3d + "?style=A#lager", sub: [
-      { t: "Lager live (3D)", d: "Regale, Artikel, Packtische in der Lagerstadt", legacy: "lager", href: root3d + "?style=A#lager" },
-      { t: "Bestand & Warenwirtschaft", d: "frei, reserviert, bestellt, Wareneingang", href: V1 + "#lager" }
-    ] },
-    { id: "uebersicht", label: "Übersicht", href: V1 + "#uebersicht", sub: [
-      { t: "Gesamtübersicht", d: "Kennzahlen aus allen Bereichen", href: V1 + "#uebersicht" },
-      { t: "Automationen", d: "Welche Regel was ausgelöst hat", href: V1 + "#automationen" },
-      { t: "Ansicht: Belegfluss", d: "Ein Beleg, eine Kette durch alle Bereiche", href: "../business-v2/" },
-      { t: "Ansicht: Vorher/Nachher", d: "Excel-Chaos gegen das verbundene System", href: "../business-v3/" },
+    { id: "lager", label: "Lager", legacy: "lager", href: root3d + "?style=A&innen=" + innen() + "#lager" },
+    { id: "weitere", label: "Weitere", menuOnly: true, sub: [
+      { t: "Laden", d: "Bestellungen und Retouren des Shops", legacy: "dashboard", href: dashHref },
+      { t: "Social Media", d: "Kanäle, Beiträge, Werbung", legacy: "social", href: root3d + "?style=A#social" },
       { t: "Bots & Assistenten", d: "Was die KI-Assistenten erledigen", legacy: "bots", href: onBotsPage ? "./" : "../bots/" }
     ] }
   ];
@@ -311,9 +316,21 @@
   }
   let wrapRef = null;
   function mkLink(a, spec, gid) {
-    a.href = spec.href;
+    a.href = spec.cid ? hall(spec.cid, spec.key) : spec.href || "#";
     if (spec.legacy) a.setAttribute("data-ex-legacy", spec.legacy);
+    if (spec.cid) a.setAttribute("data-ex-halle", spec.cid + (spec.key ? ":" + spec.key : ""));
     a.addEventListener("click", (e) => {
+      if (spec.menuOnly) { e.preventDefault(); a.parentElement.querySelector(".ex-caret")?.click(); return; }
+      if (spec.cid) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        closeMenus();
+        if (inPaket3d && window.paketstadt && window.paketstadt.halle && !/[?&]capture/.test(location.search)) {
+          e.preventDefault();
+          if (window.paketstadt.halle(spec.cid, spec.key)) { setActive(wrapRef, gid); return; }
+        }
+        plainGo(e, a, gid);
+        return;
+      }
       if (spec.legacy) { closeMenus(); legacyClick(e, { id: spec.legacy, href: spec.href }, a, wrapRef); }
       else plainGo(e, a, gid);
     });
@@ -353,7 +370,7 @@
         a.setAttribute("data-ex-tab", g.id);
         a.innerHTML = (ICON[g.id] || "") + "<span>" + g.label + "</span>";
         a.setAttribute("aria-label", g.label);
-        mkLink(a, { href: g.href, legacy: g.legacy }, g.id);
+        mkLink(a, { href: g.href || (g.sub && g.sub[0] && g.sub[0].href) || "#", legacy: g.legacy, cid: g.cid, menuOnly: g.menuOnly }, g.id);
         tw.appendChild(a);
         scroll.appendChild(tw);
         // Mobile-Menü: je Bereich eine Gruppe
@@ -366,16 +383,9 @@
               const l = document.createElement("a");
               l.className = "ex-dd-i";
               l.innerHTML = "<b>" + sp.t + "</b><small>" + sp.d + "</small>";
-              mkLink(l, sp, g.id);
+              mkLink(l, g.cid ? Object.assign({ cid: g.cid }, sp) : sp, g.id);
               host.appendChild(l);
             });
-            if (g.stadt) {
-              const l = document.createElement("a");
-              l.className = "ex-dd-i ex-dd-3d";
-              l.innerHTML = "<b>In der 3D-Stadt ansehen</b><small>Gebäude betreten und anklicken</small>";
-              mkLink(l, { href: g.stadt }, "stadt");
-              host.appendChild(l);
-            }
           };
           mkSubs(dd);
           wrap.appendChild(dd);
@@ -426,7 +436,7 @@
           const l = document.createElement("a");
           l.className = "ex-ml";
           l.innerHTML = (ICON[g.id] || "") + "<span>" + g.label + " <small>3D-Übersicht</small></span>";
-          mkLink(l, { href: g.href, legacy: g.legacy }, g.id);
+          mkLink(l, { href: g.href, legacy: g.legacy, cid: g.cid }, g.id);
           menu.insertBefore(l, menu.firstChild);
         }
       });
