@@ -12,6 +12,7 @@
     var v = /^[abc]$/.test(f || "") ? f : "b";
     if (/\/shop-raum\//.test(p)) { document.body.dataset.farbe = "1"; return; }
     document.body.classList.add("fw", "farb-" + v);
+    if (/\/bots\//.test(p)) document.body.dataset.farbe = "1";
     var MAP = { finanzen: "verwaltung", erechnung: "verwaltung", kalkulation: "verwaltung", crm: "vertrieb", auftraege: "vertrieb", portal: "vertrieb", einkauf: "logistik", fuhrpark: "logistik", produktion: "produktion", projekte: "produktion", personal: "personal", lager: "lager" };
     var setDept = function () {
       var h = (location.hash || "").replace("#", "").replace(/^\//, ""), d = "";
