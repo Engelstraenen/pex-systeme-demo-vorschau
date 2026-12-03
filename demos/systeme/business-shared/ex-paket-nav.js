@@ -1,3 +1,27 @@
+/* FARBWELT-START */
+(function () {
+  try {
+    var p = location.pathname, q = new URLSearchParams(location.search);
+    if (!/\/systeme\/(business-v1|personal|dashboard|bots|social|shop-raum)\//.test(p) || !document.body) return;
+    var f = q.get("farbe");
+    if (f !== null) { try { sessionStorage.setItem("ex-farbe-d", f); if (f === "0" || f === "alt") sessionStorage.setItem("ex-farbe", "0"); } catch (_) {} }
+    else { try { f = sessionStorage.getItem("ex-farbe-d"); } catch (_) {} }
+    var city = null; try { city = sessionStorage.getItem("ex-farbe"); } catch (_) {}
+    // Standard: Variante B (ruhig). ?farbe=a|c = andere Varianten, ?farbe=0 oder alt = alter Look
+    if (f === "0" || f === "alt" || (f === null && city === "0")) return;
+    var v = /^[abc]$/.test(f || "") ? f : "b";
+    if (/\/shop-raum\//.test(p)) { document.body.dataset.farbe = "1"; return; }
+    document.body.classList.add("fw", "farb-" + v);
+    var MAP = { finanzen: "verwaltung", erechnung: "verwaltung", kalkulation: "verwaltung", crm: "vertrieb", auftraege: "vertrieb", portal: "vertrieb", einkauf: "logistik", fuhrpark: "logistik", produktion: "produktion", projekte: "produktion", personal: "personal", lager: "lager" };
+    var setDept = function () {
+      var h = (location.hash || "").replace("#", "").replace(/^\//, ""), d = "";
+      if (/business-v1/.test(p)) d = MAP[h] || ""; else if (/\/personal\//.test(p)) d = "personal";
+      if (d) document.body.dataset.dept = d; else delete document.body.dataset.dept;
+    };
+    setDept(); addEventListener("hashchange", setDept);
+  } catch (_) {}
+})();
+/* FARBWELT-ENDE */
 (function () {
   const path = location.pathname;
   const inPaket3d = path.includes("/paketstadt3d");
